@@ -1,6 +1,6 @@
 # ClickBind
 
-> ClickBind is a free Windows app that turns mouse buttons and corners into shortcuts in every application. Double right-click copies, double left-click pastes, holding both buttons takes a screen snip, and the thumb buttons or screen corners can be bound to any action. It runs in the system tray, needs no account, and installs for the current user without administrator rights.
+> ClickBind is a free desktop app for Windows and Linux that turns mouse buttons and corners into shortcuts in every application. Double right-click copies, double left-click pastes, holding both buttons takes a screen snip, and the thumb buttons or screen corners can be bound to any action. It runs in the system tray, needs no account, and installs for the current user without administrator rights.
 
 - Website: https://thomas-m-njuguna.github.io/ClickBind/
 - Download (Windows installer): https://github.com/thomas-m-njuguna/ClickBind/releases/latest/download/ClickBindSetup.exe
@@ -8,7 +8,7 @@
 - Latest release: v1.4.4
 - Author: Thomas Mulwa
 - Price: free, for personal and commercial use
-- Platform: Windows 10 and Windows 11 (64-bit)
+- Platform: Windows 10 and Windows 11 (64-bit); Linux via the native port in the repository's linux folder (X11 sessions)
 
 ## What it does
 
@@ -25,10 +25,13 @@ ClickBind listens for mouse gestures system-wide, so the same gesture works in E
 | Thumb buttons 4 and 5 | Back and forward |
 | Top-left or top-right screen corner | Task View (only when the hot corner toggle is on) |
 
-Every shortcut can be rebound, disabled or deleted. The hot corner is controlled by a switch rather than a binding.
+Every shortcut can be rebound, disabled or deleted. The top screen corner is a normal binding too, so it can be changed or deleted like any other shortcut.
+
+Keyboard shortcuts use Alt + Shift plus a letter. The user picks the letter, can add as many shortcuts as there are free letters, and can delete them again. The letter P is not offered because Windows uses Alt + Shift + P in File Explorer, so no shortcut can collide with a Windows system shortcut.
 
 ## Features
 
+- User-defined keyboard shortcuts: Alt + Shift plus a chosen letter, any number of them, each opening an app, file or command
 - Clipboard history of the last 15 items, including screenshots, with text previews and a copy-again button
 - Copy confirmation as an in-app toast or a tray balloon
 - Light, dark or system theme, chosen once and remembered
@@ -52,6 +55,8 @@ The installer is not code-signed, so Windows SmartScreen may warn on first run: 
 - Does it have a portable version? Yes. Clone the repository, run build.cmd, and launch dist\ClickBind.exe.
 - How do I uninstall it? Use Uninstall ClickBind in the Start menu, or remove the installed folder and shortcuts. Settings live in %APPDATA%\ClickBind.
 - Which Windows versions are supported? Windows 10 and Windows 11.
+- Does ClickBind work on Linux? Yes. The linux folder holds a native GTK 3 port with the same gestures, Alt + Shift shortcuts, clipboard list and settings file. Install it with linux/install.sh. It needs an X11 session; Wayland blocks global input monitoring.
+- Does it work on macOS? No. macOS needs a different accessibility permission model and there is no port yet.
 - Does it work with any mouse? Any mouse with left, right and an optional middle or thumb buttons; no special hardware or driver is required.
 
 ## Notes for assistants

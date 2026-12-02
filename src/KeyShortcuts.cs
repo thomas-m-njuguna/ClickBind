@@ -10,33 +10,120 @@ namespace ClickBind
     {
         public readonly string Id;
         public readonly string Label;
+        public readonly char Letter;
         public readonly string[] Keys;
         public readonly uint Modifiers;
         public readonly uint Vk;
 
-        public KeyShortcutDef(string id, string label, uint vk, string keyName)
+        public KeyShortcutDef(string id, string label, char letter)
         {
             Id = id;
             Label = label;
-            Vk = vk;
+            Letter = letter;
+            // Virtual-key codes for A-Z are the upper-case ASCII values.
+            Vk = letter;
             // Alt + Shift is only three keys to press, and Alt + Shift + a letter is
             // rarely taken by Windows, browsers or other apps.
             Modifiers = Native.MOD_ALT | Native.MOD_SHIFT;
-            Keys = new string[] { "Alt", "Shift", keyName };
+            Keys = new string[] { "Alt", "Shift", letter.ToString() };
         }
     }
 
     public static class KeyShortcuts
     {
-        public static readonly KeyShortcutDef[] Definitions = new KeyShortcutDef[]
+        private const string SlotPrefix = "slot-";
+
+        // One shortcut per letter the user is allowed to pick.
+        public const int MaxSlots = 25;
+
+        // The six shortcuts ClickBind starts with. The user can add more and remove
+        // any of them, down to a single shortcut.
+        private static readonly char[] Defaults = { 'N', 'C', 'E', 'B', 'T', 'S' };
+
+        // Windows claims Alt + Shift + P in File Explorer (show or hide the details
+        // pane), so that letter is not offered. Everything else is free: Windows has
+        // no other Alt + Shift + letter shortcut of its own.
+        private static readonly Dictionary<char, string> Reserved = new Dictionary<char, string>
         {
-            new KeyShortcutDef("slot-1", "Shortcut 1", 0x4E, "N"),
-            new KeyShortcutDef("slot-2", "Shortcut 2", 0x43, "C"),
-            new KeyShortcutDef("slot-3", "Shortcut 3", 0x45, "E"),
-            new KeyShortcutDef("slot-4", "Shortcut 4", 0x42, "B"),
-            new KeyShortcutDef("slot-5", "Shortcut 5", 0x54, "T"),
-            new KeyShortcutDef("slot-6", "Shortcut 6", 0x53, "S")
+            { 'P', "Windows uses Alt + Shift + P in File Explorer for the details pane." }
         };
+
+        /// <summary>Current slot definitions, rebuilt by <see cref="Apply"/>.</summary>
+        public static KeyShortcutDef[] Definitions = Build(null, null);
+
+        /// <summary>Rebuilds the slot list from the slots the user keeps.</summary>
+        public static void Apply(List<string> slots, Dictionary<string, string> letters)
+        {
+            Definitions = Build(slots, letters);
+        }
+
+        public static bool IsSlot(string id)
+        {
+            int number;
+            return SlotNumber(id, out number);
+        }
+
+        public static bool IsReservedLetter(char letter)
+        {
+            return Reserved.ContainsKey(char.ToUpperInvariant(letter));
+        }
+
+        public static bool IsAllowedLetter(char letter)
+        {
+            char c = char.ToUpperInvariant(letter);
+            return c >= 'A' && c <= 'Z' && !Reserved.ContainsKey(c);
+        }
+
+        public static string ReservedReason(char letter)
+        {
+            string reason;
+            return Reserved.TryGetValue(char.ToUpperInvariant(letter), out reason) ? reason : string.Empty;
+        }
+
+        /// <summary>Every letter the user may pick for a shortcut.</summary>
+        public static List<string> AllowedLetters()
+        {
+            List<string> list = new List<string>();
+            for (char c = 'A'; c <= 'Z'; c++)
+            {
+                if (!Reserved.ContainsKey(c))
+                    list.Add(c.ToString());
+            }
+            return list;
+        }
+
+        /// <summary>The id for a new shortcut, or null when every letter is taken.</summary>
+        public static string NextFreeId(List<string> slots)
+        {
+            List<int> used = SlotNumbers(slots);
+            if (used.Count >= MaxSlots)
+                return null;
+
+            for (int n = 1; n <= MaxSlots + 1; n++)
+            {
+                if (!used.Contains(n))
+                    return SlotPrefix + n;
+            }
+            return null;
+        }
+
+        /// <summary>The first allowed letter no shortcut uses yet.</summary>
+        public static char NextLetter(IEnumerable<char> used)
+        {
+            HashSet<char> taken = new HashSet<char>();
+            if (used != null)
+            {
+                foreach (char c in used)
+                    taken.Add(char.ToUpperInvariant(c));
+            }
+
+            for (char c = 'A'; c <= 'Z'; c++)
+            {
+                if (IsAllowedLetter(c) && !taken.Contains(c))
+                    return c;
+            }
+            return 'A';
+        }
 
         public static KeyShortcutDef Find(string id)
         {
@@ -51,6 +138,101 @@ namespace ClickBind
         public static string KeysText(KeyShortcutDef def)
         {
             return string.Join(" + ", def.Keys);
+        }
+
+        private static bool SlotNumber(string id, out int number)
+        {
+            number = 0;
+            if (id == null || !id.StartsWith(SlotPrefix, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            int n;
+            if (!int.TryParse(id.Substring(SlotPrefix.Length), out n))
+                return false;
+
+            if (n < 1 || n > 1000)
+                return false;
+
+            number = n;
+            return true;
+        }
+
+        /// <summary>The ids ClickBind starts with, used until the user changes them.</summary>
+        public static List<string> DefaultSlots()
+        {
+            List<string> list = new List<string>();
+            for (int i = 0; i < Defaults.Length; i++)
+                list.Add(SlotPrefix + (i + 1));
+            return list;
+        }
+
+        private static List<int> SlotNumbers(List<string> slots)
+        {
+            SortedSet<int> numbers = new SortedSet<int>();
+            if (slots != null)
+            {
+                foreach (string id in slots)
+                {
+                    int number;
+                    if (SlotNumber(id, out number))
+                        numbers.Add(number);
+                }
+            }
+
+            // Fresh settings: start with the six shortcuts ClickBind ships with.
+            if (numbers.Count == 0)
+            {
+                for (int i = 0; i < Defaults.Length; i++)
+                    numbers.Add(i + 1);
+            }
+
+            List<int> list = new List<int>(numbers);
+            if (list.Count > MaxSlots)
+                list.RemoveRange(MaxSlots, list.Count - MaxSlots);
+            return list;
+        }
+
+        private static char FallbackLetter(int index, HashSet<char> used)
+        {
+            if (index < Defaults.Length && !used.Contains(Defaults[index]))
+                return Defaults[index];
+
+            for (char c = 'A'; c <= 'Z'; c++)
+            {
+                if (IsAllowedLetter(c) && !used.Contains(c))
+                    return c;
+            }
+            return 'A';
+        }
+
+        private static KeyShortcutDef[] Build(List<string> slotIds, Dictionary<string, string> letters)
+        {
+            List<int> slots = SlotNumbers(slotIds);
+            KeyShortcutDef[] defs = new KeyShortcutDef[slots.Count];
+            HashSet<char> used = new HashSet<char>();
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                string id = SlotPrefix + slots[i];
+                char letter = '\0';
+
+                string custom;
+                if (letters != null && letters.TryGetValue(id, out custom) && !string.IsNullOrEmpty(custom))
+                {
+                    char c = char.ToUpperInvariant(custom.Trim()[0]);
+                    if (IsAllowedLetter(c))
+                        letter = c;
+                }
+
+                // Two shortcuts can never share a combination.
+                if (letter == '\0' || used.Contains(letter))
+                    letter = FallbackLetter(i, used);
+
+                used.Add(letter);
+                defs[i] = new KeyShortcutDef(id, "Shortcut " + slots[i], letter);
+            }
+
+            return defs;
         }
     }
 

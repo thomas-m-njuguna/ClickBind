@@ -19,3 +19,7 @@ desktop.ini
 
 # Installer staging
 build/
+
+# Python cache (Linux port)
+__pycache__/
+*.pyc

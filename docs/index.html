@@ -195,7 +195,7 @@
       "description": "ClickBind turns mouse gestures into Windows shortcuts: double-click to copy or paste, press both buttons for a screen snip, and bind thumb buttons to other actions.",
       "applicationCategory": "UtilitiesApplication",
       "applicationSubCategory": "Mouse shortcuts and gestures",
-      "operatingSystem": "Windows 10, Windows 11",
+      "operatingSystem": "Windows 10, Windows 11, Linux (X11)",
       "softwareVersion": "1.4.5",
       "downloadUrl": "https://github.com/thomas-m-njuguna/ClickBind/releases/latest/download/ClickBindSetup.exe",
       "installUrl": "https://github.com/thomas-m-njuguna/ClickBind/releases/latest/download/ClickBindSetup.exe",
@@ -206,6 +206,9 @@
         "Double left-click to paste",
         "Press both buttons for a screen snip",
         "Rebindable mouse button and corner gestures",
+        "Keyboard shortcuts with your own letters",
+        "Add and remove as many shortcuts as you need",
+        "Native Linux port for X11 sessions",
         "Clipboard history of the last 15 items",
         "Light, dark or system theme"
       ],
@@ -216,6 +219,11 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does ClickBind work on Linux?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The repository includes a native Linux port in the linux folder: GTK 3 interface, X11 global hooks, the same gestures, the same Alt + Shift + letter shortcuts and the same settings file. Install it with linux/install.sh. Wayland is not supported because it blocks global input monitoring." }
+        },
         {
           "@type": "Question",
           "name": "Why does SmartScreen warn about the installer?",
@@ -249,6 +257,7 @@
     <nav>
       <a href="#install">Install</a>
       <a href="#gestures">Gestures</a>
+      <a href="#linux">Linux</a>
       <a href="https://github.com/thomas-m-njuguna/ClickBind">GitHub</a>
     </nav>
   </header>
@@ -256,7 +265,7 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <span class="pill"><span class="dot"></span> Free · Windows 10 &amp; 11 · no account needed</span>
+        <span class="pill"><span class="dot"></span> Free · Windows 10 &amp; 11 · Linux (X11) · no account needed</span>
         <h1>Copy, paste, and snip<br>without leaving your app.</h1>
         <p class="lede">ClickBind turns mouse gestures into Windows shortcuts. Double-click to copy or paste, or press both buttons for a screen snip.</p>
         <a class="download" href="https://github.com/thomas-m-njuguna/ClickBind/releases/latest/download/ClickBindSetup.exe">
@@ -286,7 +295,7 @@
           </div>
         </div>
       </div>
-    </section>ion>
+    </section>
 
     <section id="install">
       <h2>Install in three steps</h2>
@@ -328,9 +337,21 @@
       </div>
     </section>
 
+    <section id="linux">
+      <h2>Also runs on Linux</h2>
+      <p class="sub">A native Linux port lives in the <code>linux</code> folder: GTK 3 interface, X11 hooks, and the same shortcuts and settings file.</p>
+      <div class="grid">
+        <div class="card"><h3>Same gestures</h3><p>Double clicks, chords, middle click, thumb buttons and holds, with the same timing windows.</p></div>
+        <div class="card"><h3>Your own Alt + Shift keys</h3><p>Pick your own letters and add as many shortcuts as you need, each opening an app, file or command.</p></div>
+        <div class="card"><h3>Same settings file</h3><p><code>~/.config/ClickBind/settings.txt</code> uses the Windows format, so a setup can move between machines.</p></div>
+      </div>
+      <p class="sub" style="margin-top:16px">Install with <code>./linux/install.sh</code>, or run <code>python3 linux/clickbind.py</code> from a checkout. Needs <code>python3-gi</code>, <code>python3-xlib</code>, <code>xdotool</code> and <code>xclip</code>, on an X11 session — Wayland blocks global input monitoring.</p>
+    </section>
+
     <section>
       <h2>Useful extras</h2>
       <div class="grid">
+        <div class="card"><h3>Your own shortcuts</h3><p>Pick your own letters, add or remove keyboard shortcuts, and point each at any app.</p></div>
         <div class="card"><h3>Clipboard history</h3><p>Review up to 15 recent copies, cuts, and screenshots.</p></div>
         <div class="card"><h3>Copy confirmation</h3><p>See a toast or a tray alert when ClickBind is hidden.</p></div>
         <div class="card"><h3>Light, dark, or system</h3><p>Choose a theme. ClickBind remembers it.</p></div>
@@ -340,6 +361,7 @@
 
     <section>
       <h2>Common questions</h2>
+      <details><summary>Does it work on Linux?</summary><p>Yes. The <code>linux</code> folder has a native port with the same gestures, keyboard shortcuts, clipboard list and settings format. Install it with <code>./linux/install.sh</code> on an X11 session; Wayland does not allow global input monitoring.</p></details>
       <details><summary>Why does SmartScreen warn about the installer?</summary><p>The installer is not code-signed. If Windows shows <strong>Windows protected your PC</strong>, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p></details>
       <details><summary>Do I need administrator rights?</summary><p>No. ClickBind installs for your Windows account and stores settings there.</p></details>
       <details><summary>How do I uninstall ClickBind?</summary><p>Choose <strong>Uninstall ClickBind</strong> in the Start menu. Your settings are stored in <code>%APPDATA%\ClickBind</code>.</p></details>

@@ -33,6 +33,7 @@ namespace ClickBind
         public TrayApp(bool startHidden)
         {
             Config = Settings.Load();
+            KeyShortcuts.Apply(Config.KeySlots, Config.KeyLetters);
 
             // Start with Windows by default, and keep the registry path current.
             Startup.SetEnabled(Config.StartWithWindows);
@@ -44,7 +45,6 @@ namespace ClickBind
 
             _hook = new MouseHook(_runtime);
             _hook.Triggered += OnGesture;
-            _hook.HotCorner += OnHotCorner;
             _hook.Start();
 
             _hotkeys = new HotkeyManager();
@@ -173,6 +173,7 @@ namespace ClickBind
 
         public void ApplySettings(bool save)
         {
+            KeyShortcuts.Apply(Config.KeySlots, Config.KeyLetters);
             _runtime = new RuntimeConfig(Config);
             if (_hook != null)
                 _hook.SetConfig(_runtime);
@@ -194,7 +195,7 @@ namespace ClickBind
             {
                 string target;
                 Config.KeyTargets.TryGetValue(def.Id, out target);
-                signature.Append(def.Id).Append('=').Append(target ?? string.Empty).Append('|');
+                signature.Append(def.Id).Append('=').Append(target ?? string.Empty).Append('/').Append(def.Letter).Append('|');
             }
 
             string next = signature.ToString();
@@ -258,6 +259,75 @@ namespace ClickBind
             SyncForm();
         }
 
+        /// <summary>
+        /// Gives a shortcut a new letter. Combinations stay unique: if another
+        /// shortcut already uses that letter, the two shortcuts swap letters.
+        /// </summary>
+        public void SetKeyLetter(string id, string letter)
+        {
+            KeyShortcutDef def = KeyShortcuts.Find(id);
+            if (def == null || string.IsNullOrEmpty(letter))
+                return;
+
+            char next = char.ToUpperInvariant(letter.Trim()[0]);
+            if (!KeyShortcuts.IsAllowedLetter(next) || next == def.Letter)
+                return;
+
+            if (Config.KeyLetters == null)
+                Config.KeyLetters = new Dictionary<string, string>();
+
+            char previous = def.Letter;
+            foreach (KeyShortcutDef other in KeyShortcuts.Definitions)
+            {
+                if (other.Id != id && other.Letter == next)
+                    Config.KeyLetters[other.Id] = previous.ToString();
+            }
+            Config.KeyLetters[id] = next.ToString();
+
+            ApplySettings(true);
+            SyncForm();
+        }
+
+        /// <summary>Adds another keyboard shortcut with the next free letter.</summary>
+        public string AddKeyShortcut()
+        {
+            string id = KeyShortcuts.NextFreeId(Config.KeySlots);
+            if (id == null)
+                return null;
+
+            if (Config.KeyLetters == null)
+                Config.KeyLetters = new Dictionary<string, string>();
+            if (Config.KeySlots == null)
+                Config.KeySlots = new List<string>();
+            Config.KeySlots.Add(id);
+
+            List<char> used = new List<char>();
+            foreach (KeyShortcutDef def in KeyShortcuts.Definitions)
+                used.Add(def.Letter);
+            Config.KeyLetters[id] = KeyShortcuts.NextLetter(used).ToString();
+
+            ApplySettings(true);
+            SyncForm();
+            return id;
+        }
+
+        /// <summary>Removes a keyboard shortcut the user added or no longer wants.</summary>
+        public void RemoveKeyShortcut(string id)
+        {
+            if (KeyShortcuts.Find(id) == null || KeyShortcuts.Definitions.Length <= 1)
+                return;
+
+            if (Config.KeyTargets != null)
+                Config.KeyTargets.Remove(id);
+            if (Config.KeyLetters != null)
+                Config.KeyLetters.Remove(id);
+            if (Config.KeySlots != null)
+                Config.KeySlots.Remove(id);
+
+            ApplySettings(true);
+            SyncForm();
+        }
+
         public void PickKeyTarget(string id)
         {
             KeyShortcutDef def = KeyShortcuts.Find(id);
@@ -288,12 +358,12 @@ namespace ClickBind
             Config.Bindings = Settings.DefaultBindings();
             Config.Disabled = new HashSet<Trigger>();
             Config.KeyTargets = new Dictionary<string, string>();
+            Config.KeyLetters = new Dictionary<string, string>();
+            Config.KeySlots = KeyShortcuts.DefaultSlots();
             _hotkeySignature = null;
             Config.DoubleClickMs = 280;
             Config.ChordMs = 90;
             Config.Active = true;
-            Config.HotCornerEnabled = true;
-            Config.HotCornerSide = "both";
             ApplySettings(true);
         }
 
@@ -546,15 +616,6 @@ namespace ClickBind
 
             if (action == ActionId.Snapshot)
                 CaptureScreenshot();
-        }
-
-        private void OnHotCorner()
-        {
-            RuntimeConfig cfg = _runtime;
-            if (!cfg.Active || !cfg.HotCorner)
-                return;
-
-            Actions.SendShortcut(ActionId.TaskView);
         }
 
         public void SnapshotNow()

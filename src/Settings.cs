@@ -35,8 +35,6 @@ namespace ClickBind
     {
         public bool Active;
         public bool StartWithWindows;
-        public bool HotCornerEnabled;
-        public string HotCornerSide;
         public string Theme;
         public int DoubleClickMs;
         public int ChordMs;
@@ -44,24 +42,29 @@ namespace ClickBind
         public HashSet<Trigger> Disabled;
         /// <summary>Keyboard shortcut slot id -> app, file or command it opens.</summary>
         public Dictionary<string, string> KeyTargets;
+        /// <summary>Keyboard shortcut slot id -> the letter pressed with Alt + Shift.</summary>
+        public Dictionary<string, string> KeyLetters;
+        /// <summary>The keyboard shortcut slots that exist, so added and deleted ones survive.</summary>
+        public List<string> KeySlots;
 
         public Settings()
         {
             Active = true;
             StartWithWindows = true;
-            HotCornerEnabled = true;
-            HotCornerSide = "both";
             Theme = "light";
             DoubleClickMs = 280;
             ChordMs = 90;
             Bindings = DefaultBindings();
             Disabled = new HashSet<Trigger>();
             KeyTargets = new Dictionary<string, string>();
+            KeyLetters = new Dictionary<string, string>();
+            KeySlots = KeyShortcuts.DefaultSlots();
         }
 
         public static Dictionary<Trigger, ActionId> DefaultBindings()
         {
             Dictionary<Trigger, ActionId> d = new Dictionary<Trigger, ActionId>();
+            d[Trigger.HotCorner] = ActionId.TaskView;
             d[Trigger.DoubleRight] = ActionId.Copy;
             d[Trigger.DoubleLeft] = ActionId.Paste;
             d[Trigger.LeftRight] = ActionId.Snapshot;
@@ -99,6 +102,7 @@ namespace ClickBind
                 if (!File.Exists(path))
                     return s;
 
+                s.KeySlots = new List<string>();
                 string[] lines = File.ReadAllLines(path);
                 for (int i = 0; i < lines.Length; i++)
                 {
@@ -114,10 +118,6 @@ namespace ClickBind
                         s.Active = val == "true";
                     else if (key == "start_with_windows")
                         s.StartWithWindows = val == "true";
-                    else if (key == "hot_corner")
-                        s.HotCornerEnabled = val == "true";
-                    else if (key == "hot_corner_side" && (val == "left" || val == "right" || val == "both"))
-                        s.HotCornerSide = val;
                     else if (key == "theme" && (val == "light" || val == "dark" || val == "system"))
                         s.Theme = val;
                     else if (key == "double_click_ms")
@@ -149,6 +149,22 @@ namespace ClickBind
                         if (slot.Length > 0)
                             s.KeyTargets[slot] = val;
                     }
+                    else if (key.StartsWith("letter.") && val.Length > 0)
+                    {
+                        string slot = key.Substring(7).Trim();
+                        char letter = char.ToUpperInvariant(val.Trim()[0]);
+                        if (KeyShortcuts.IsSlot(slot) && KeyShortcuts.IsAllowedLetter(letter))
+                            s.KeyLetters[slot] = letter.ToString();
+                    }
+                    else if (key == "slots")
+                    {
+                        foreach (string part in val.Split(','))
+                        {
+                            string id = part.Trim();
+                            if (KeyShortcuts.IsSlot(id) && !s.KeySlots.Contains(id))
+                                s.KeySlots.Add(id);
+                        }
+                    }
                     else if (key.StartsWith("off."))
                     {
                         try
@@ -165,6 +181,24 @@ namespace ClickBind
             catch
             {
             }
+
+            // Files written before slots were stored: rebuild the list from the
+            // letters and apps that are present.
+            if (s.KeySlots.Count == 0)
+            {
+                foreach (string id in s.KeyLetters.Keys)
+                {
+                    if (KeyShortcuts.IsSlot(id) && !s.KeySlots.Contains(id))
+                        s.KeySlots.Add(id);
+                }
+                foreach (string id in s.KeyTargets.Keys)
+                {
+                    if (KeyShortcuts.IsSlot(id) && !s.KeySlots.Contains(id))
+                        s.KeySlots.Add(id);
+                }
+                if (s.KeySlots.Count == 0)
+                    s.KeySlots = KeyShortcuts.DefaultSlots();
+            }
             return s;
         }
 
@@ -180,8 +214,6 @@ namespace ClickBind
                 List<string> lines = new List<string>();
                 lines.Add("active=" + (Active ? "true" : "false"));
                 lines.Add("start_with_windows=" + (StartWithWindows ? "true" : "false"));
-                lines.Add("hot_corner=" + (HotCornerEnabled ? "true" : "false"));
-                lines.Add("hot_corner_side=" + (HotCornerSide ?? "both"));
                 lines.Add("theme=" + (Theme ?? "light"));
                 lines.Add("double_click_ms=" + DoubleClickMs.ToString());
                 lines.Add("chord_ms=" + ChordMs.ToString());
@@ -192,11 +224,17 @@ namespace ClickBind
                         lines.Add("off." + t.ToString() + "=true");
                 }
 
+                List<string> slotIds = new List<string>();
+                foreach (KeyShortcutDef def in KeyShortcuts.Definitions)
+                    slotIds.Add(def.Id);
+                lines.Add("slots=" + string.Join(",", slotIds.ToArray()));
+
                 foreach (KeyShortcutDef def in KeyShortcuts.Definitions)
                 {
                     string target;
                     if (KeyTargets != null && KeyTargets.TryGetValue(def.Id, out target) && !string.IsNullOrEmpty(target))
                         lines.Add("key." + def.Id + "=" + target);
+                    lines.Add("letter." + def.Id + "=" + def.Letter);
                 }
 
                 File.WriteAllLines(path, lines.ToArray());
@@ -218,9 +256,6 @@ namespace ClickBind
         public readonly bool Active;
         public readonly int DoubleClickMs;
         public readonly int ChordMs;
-        public readonly bool HotCorner;
-        public readonly bool HotCornerLeft;
-        public readonly bool HotCornerRight;
 
         public RuntimeConfig(Settings s)
         {
@@ -229,10 +264,6 @@ namespace ClickBind
             Active = s.Active;
             DoubleClickMs = s.DoubleClickMs;
             ChordMs = s.ChordMs;
-            HotCorner = s.HotCornerEnabled;
-            string cornerSide = s.HotCornerSide ?? "both";
-            HotCornerLeft = cornerSide == "both" || cornerSide == "left";
-            HotCornerRight = cornerSide == "both" || cornerSide == "right";
             foreach (Trigger t in Labels.Triggers)
             {
                 _bindings[(int)t] = s.Binding(t);
@@ -255,6 +286,7 @@ namespace ClickBind
     {
         public static readonly Trigger[] Triggers = new Trigger[]
         {
+            Trigger.HotCorner,
             Trigger.DoubleRight,
             Trigger.DoubleLeft,
             Trigger.LeftRight,

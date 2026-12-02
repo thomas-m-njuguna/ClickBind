@@ -310,11 +310,17 @@
           </div>
 
           <div id="pane-keyboard" class="hidden flex-col gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h2 class="font-headline text-headline-md text-light-on-surface">Keyboard shortcuts</h2>
-              <p class="font-body text-body-md text-light-on-surface-variant">
-                Every shortcut uses Alt + Shift with a letter, a combination Windows, browsers and most apps leave free. Assign the app, file or command you want each one to open.
-              </p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Keyboard shortcuts</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">
+                  Every shortcut uses Alt + Shift with a letter you pick, a combination Windows, browsers and most apps leave free. Add as many as you need and choose the app, file or command each one opens.
+                </p>
+              </div>
+              <button id="add-key-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span class="font-body text-label-lg">Add shortcut</span>
+              </button>
             </div>
             <div id="key-shortcuts-list" class="grid grid-cols-1 gap-gutter-md"></div>
           </div>
@@ -364,25 +370,6 @@
             <div class="p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between gap-gutter-xl">
                 <div class="flex flex-col gap-gutter-xs">
-                  <span class="font-body text-label-lg text-light-on-surface">Top corners open Task View</span>
-                  <span id="corner-desc" class="font-body text-body-md text-light-on-surface-variant">Move the pointer into the top-left or top-right corner of your primary screen to show recent windows.</span>
-                </div>
-                <button id="corner-switch" type="button" role="switch" aria-checked="true" aria-describedby="corner-desc" class="pref-switch relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-light-primary bg-light-primary p-0.5 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
-                  <span class="pointer-events-none inline-block h-4 w-4 translate-x-5 rounded-full bg-light-on-primary transition-transform duration-state-change ease-state-change"></span>
-                </button>
-              </div>
-              <div class="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
-                <span class="font-body text-body-md text-light-on-surface-variant">Active corner</span>
-                <div class="flex items-center gap-gutter-xs" role="group" aria-label="Active hot corner">
-                  <button type="button" data-corner-side="left" aria-pressed="false" class="corner-side-btn px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface-variant cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Left</button>
-                  <button type="button" data-corner-side="right" aria-pressed="false" class="corner-side-btn px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface-variant cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Right</button>
-                  <button type="button" data-corner-side="both" aria-pressed="true" class="corner-side-btn px-gutter-md py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface-variant cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Both</button>
-                </div>
-              </div>
-            </div>
-            <div class="p-gutter-lg rounded bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
-              <div class="flex items-center justify-between gap-gutter-xl">
-                <div class="flex flex-col gap-gutter-xs">
                   <span class="font-body text-label-lg text-light-on-surface">Theme</span>
                   <span class="font-body text-body-md text-light-on-surface-variant">Choose how ClickBind looks. The choice is saved and applied immediately.</span>
                 </div>
@@ -429,6 +416,7 @@
       <div class="flex flex-col gap-gutter-xs">
         <label for="trigger-select" class="font-body text-label-lg text-light-on-surface">Mouse trigger</label>
         <select id="trigger-select" class="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-gutter-md py-gutter-sm focus:border-light-primary focus:ring-light-primary">
+          <option value="hot-corner">Top screen corner</option>
           <option value="double-right">Double right-click</option>
           <option value="double-left">Double left-click</option>
           <option value="both-buttons">Left + Right click together</option>
@@ -451,14 +439,15 @@
           <option value="cut">Cut selection (Ctrl + X)</option>
           <option value="selectall">Select all (Ctrl + A)</option>
           <option value="undo">Undo last action (Ctrl + Z)</option>
+          <option value="task-view">Open Task View (Win + Tab)</option>
           <option value="none">Remove shortcut (no action)</option>
         </select>
       </div>
 
       <div id="gesture-test-pad" class="p-gutter-lg rounded bg-light-surface-container-low border border-dashed border-light-outline flex flex-col items-center justify-center gap-gutter-xs text-center select-none cursor-pointer">
         <span id="gesture-pad-mouse" class="shrink-0 flex items-center justify-center" aria-hidden="true"></span>
-        <span id="gesture-pad-status" class="font-body text-label-lg text-light-on-surface">Click here to test your mouse button</span>
-        <span class="font-body text-body-md text-light-on-surface-variant">Detects single and double clicks, middle click, left + right together, thumb buttons 4 + 5, and holding a button</span>
+        <span id="gesture-pad-status" class="font-body text-label-lg text-light-on-surface">Click here and the shortcut is picked for you</span>
+        <span class="font-body text-body-md text-light-on-surface-variant">Pressing a mouse button selects it in the list above — single and double clicks, middle click, left + right together, thumb buttons 4 + 5, and holding a button</span>
       </div>
     </form>
 
@@ -478,6 +467,7 @@
       var $ = function (id) { return document.getElementById(id); };
 
       var TRIGGER_META = {
+        'hot-corner': { label: 'Top screen corner', badge: 'Corner', highlight: 'corner' },
         'double-right': { label: 'Double right-click', badge: '2× Right', highlight: 'right' },
         'double-left': { label: 'Double left-click', badge: '2× Left', highlight: 'left' },
         'both-buttons': { label: 'Left + Right click', badge: 'L + R', highlight: 'both' },
@@ -490,6 +480,7 @@
       };
 
       var TRIGGER_HINT = {
+        'hot-corner': 'Move the pointer into the top-left or top-right corner of your primary screen to run this action.',
         'side-back': 'Button 4 is the rear thumb button on the side of your mouse — the one that normally goes Back in browsers.',
         'side-forward': 'Button 5 is the front thumb button on the side of your mouse — the one that normally goes Forward in browsers.',
         'hold-left': 'Press and hold the left button without moving for about half a second to trigger this action.',
@@ -512,15 +503,13 @@
         'none': { title: 'No action', keybind: '', icon: 'block', desc: 'This trigger is not bound to an action.' }
       };
 
-      var TRIGGER_ORDER = ['double-right', 'double-left', 'both-buttons', 'middle-click', 'side-back', 'side-forward', 'hold-left', 'hold-right', 'hold-both'];
+      var TRIGGER_ORDER = ['hot-corner', 'double-right', 'double-left', 'both-buttons', 'middle-click', 'side-back', 'side-forward', 'hold-left', 'hold-right', 'hold-both'];
 
       var state = {
         active: true,
         doubleMs: 280,
         chordMs: 90,
         startWithWindows: true,
-        hotCorner: true,
-        hotCornerSide: 'both',
         theme: 'light',
         maximized: false,
         bindings: [
@@ -529,13 +518,14 @@
           { trigger: 'both-buttons', action: 'snapshot', enabled: true }
         ],
         keyShortcuts: [
-          { id: 'slot-1', label: 'Shortcut 1', keys: ['Alt', 'Shift', 'N'], target: '', available: true },
-          { id: 'slot-2', label: 'Shortcut 2', keys: ['Alt', 'Shift', 'C'], target: '', available: true },
-          { id: 'slot-3', label: 'Shortcut 3', keys: ['Alt', 'Shift', 'E'], target: '', available: true },
-          { id: 'slot-4', label: 'Shortcut 4', keys: ['Alt', 'Shift', 'B'], target: '', available: true },
-          { id: 'slot-5', label: 'Shortcut 5', keys: ['Alt', 'Shift', 'T'], target: '', available: true },
-          { id: 'slot-6', label: 'Shortcut 6', keys: ['Alt', 'Shift', 'S'], target: '', available: true }
+          { id: 'slot-1', label: 'Shortcut 1', letter: 'N', keys: ['Alt', 'Shift', 'N'], target: '', available: true },
+          { id: 'slot-2', label: 'Shortcut 2', letter: 'C', keys: ['Alt', 'Shift', 'C'], target: '', available: true },
+          { id: 'slot-3', label: 'Shortcut 3', letter: 'E', keys: ['Alt', 'Shift', 'E'], target: '', available: true },
+          { id: 'slot-4', label: 'Shortcut 4', letter: 'B', keys: ['Alt', 'Shift', 'B'], target: '', available: true },
+          { id: 'slot-5', label: 'Shortcut 5', letter: 'T', keys: ['Alt', 'Shift', 'T'], target: '', available: true },
+          { id: 'slot-6', label: 'Shortcut 6', letter: 'S', keys: ['Alt', 'Shift', 'S'], target: '', available: true }
         ],
+        allowedLetters: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'],
         clipboard: []
       };
 
@@ -815,36 +805,12 @@
           select.value = choice;
       }
 
-      function renderCorner() {
-        var side = state.hotCornerSide || 'both';
-        $('corner-desc').textContent = !state.hotCorner
-          ? 'Hot corners are off. Turn the switch on to open Task View from a screen corner.'
-          : (side === 'left'
-            ? 'Move the pointer into the top-left corner of your primary screen to show recent windows.'
-            : (side === 'right'
-              ? 'Move the pointer into the top-right corner of your primary screen to show recent windows.'
-              : 'Move the pointer into the top-left or top-right corner of your primary screen to show recent windows.'));
-
-        Array.prototype.forEach.call(document.querySelectorAll('[data-corner-side]'), function (btn) {
-          var on = btn.getAttribute('data-corner-side') === side;
-          btn.setAttribute('aria-pressed', String(on));
-          btn.disabled = !state.hotCorner;
-          btn.className = 'corner-side-btn px-gutter-md py-gutter-xs rounded-sm border font-body text-body-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' +
-            (!state.hotCorner ? 'cursor-not-allowed opacity-50 ' : 'cursor-pointer ') +
-            (on
-              ? 'bg-light-primary text-light-on-primary border-light-primary'
-              : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:bg-light-surface-container-low');
-        });
-      }
-
       function renderPrefs() {
         $('dblclick-slider').value = state.doubleMs;
         $('chord-slider').value = state.chordMs;
         $('dblclick-value').textContent = state.doubleMs + ' ms';
         $('chord-value').textContent = state.chordMs + ' ms';
         setSwitch($('startup-switch'), !!state.startWithWindows);
-        setSwitch($('corner-switch'), !!state.hotCorner);
-        renderCorner();
       }
 
       function renderWindow() {
@@ -854,14 +820,32 @@
 
       var shortcutsTab = 'mouse';
 
-      function keyCapsHtml(keys) {
-        var html = '';
-        (keys || []).forEach(function (key, i) {
-          if (i > 0)
-            html += '<span class="font-body text-[11px] text-light-on-surface-variant">+</span>';
-          html += '<kbd class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container text-light-on-surface">' + escapeHtml(key) + '</kbd>';
+      function kbdHtml(text) {
+        return '<kbd class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container text-light-on-surface">' + escapeHtml(text) + '</kbd>';
+      }
+
+      // The letter is the only part of the combination the user chooses; Alt + Shift
+      // stays fixed so the shortcut never lands on a Windows system shortcut.
+      function letterSelectHtml(item) {
+        var allowed = state.allowedLetters && state.allowedLetters.length
+          ? state.allowedLetters
+          : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'];
+        var letter = item.letter || '';
+        var html = '<select data-key-letter="' + escapeHtml(item.id) + '" aria-label="Letter key for ' + escapeHtml(item.label || 'this shortcut') + '" title="Pick the letter pressed with Alt + Shift" class="font-mono text-mono-md px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">';
+        allowed.forEach(function (value) {
+          html += '<option value="' + escapeHtml(value) + '"' + (value === letter ? ' selected' : '') + '>' + escapeHtml(value) + '</option>';
         });
-        return '<div class="flex items-center gap-1 shrink-0">' + html + '</div>';
+        return html + '</select>';
+      }
+
+      function keyCapsHtml(item) {
+        return '<div class="flex items-center gap-1 shrink-0">' +
+          kbdHtml('Alt') +
+          '<span class="font-body text-[11px] text-light-on-surface-variant">+</span>' +
+          kbdHtml('Shift') +
+          '<span class="font-body text-[11px] text-light-on-surface-variant">+</span>' +
+          letterSelectHtml(item) +
+          '</div>';
       }
 
       function renderKeyShortcuts() {
@@ -889,7 +873,7 @@
                   ? '<img src="' + escapeHtml(item.icon) + '" alt="" class="h-6 w-6 object-contain">'
                   : '<span class="material-symbols-outlined text-[18px] text-light-outline">apps</span>') +
               '</span>' +
-              keyCapsHtml(item.keys) +
+              keyCapsHtml(item) +
               '<div class="flex flex-col gap-gutter-xs min-w-0">' +
                 '<span class="font-headline text-title-md text-light-on-surface">' + escapeHtml(item.label || 'Shortcut') + '</span>' +
                 '<span class="font-body text-body-md ' + (blocked ? 'text-light-error' : 'text-light-on-surface-variant') + '">' + escapeHtml(status) + '</span>' +
@@ -904,6 +888,11 @@
               (assigned
                 ? '<button type="button" data-key-clear="' + item.id + '" aria-label="Clear this shortcut" title="Clear this shortcut" class="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">' +
                     '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">backspace</span>' +
+                  '</button>'
+                : '') +
+              ((state.keyShortcuts || []).length > 1
+                ? '<button type="button" data-key-remove="' + item.id + '" aria-label="Remove this keyboard shortcut" title="Remove this shortcut" class="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-error/40 bg-light-error-container/50 text-light-error hover:bg-light-error hover:border-light-error hover:text-light-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error transition-colors duration-state-change ease-state-change">' +
+                    '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
                   '</button>'
                 : '') +
             '</div>';
@@ -921,6 +910,26 @@
             post({ cmd: 'keyTarget', id: btn.getAttribute('data-key-clear'), target: '' });
           });
         });
+
+        Array.prototype.forEach.call(list.querySelectorAll('[data-key-letter]'), function (select) {
+          select.addEventListener('change', function () {
+            post({ cmd: 'keyLetter', id: select.getAttribute('data-key-letter'), letter: select.value });
+          });
+        });
+
+        Array.prototype.forEach.call(list.querySelectorAll('[data-key-remove]'), function (btn) {
+          btn.addEventListener('click', function () {
+            post({ cmd: 'removeKey', id: btn.getAttribute('data-key-remove') });
+          });
+        });
+
+        var addKey = $('add-key-btn');
+        if (addKey) {
+          var full = (state.keyShortcuts || []).length >= (state.allowedLetters || []).length;
+          addKey.disabled = full;
+          addKey.title = full ? 'Every available letter is already used' : 'Add another keyboard shortcut';
+          addKey.className = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change shrink-0' + (full ? ' opacity-50 pointer-events-none' : '');
+        }
       }
 
       function setPane(id, visible) {
@@ -934,7 +943,7 @@
         var keyboard = shortcutsTab === 'keyboard';
         $('shortcuts-title').textContent = keyboard ? 'Keyboard shortcuts' : 'Global mouse shortcuts';
         $('shortcuts-subtitle').textContent = keyboard
-          ? 'Launch the apps you choose with a shortcut that works anywhere in Windows.'
+          ? 'Add your own shortcuts, pick the letter for each app, then press Alt + Shift plus that letter anywhere in Windows.'
           : 'Perform these mouse button gestures anywhere in Windows to trigger instant actions.';
         $('add-btn').classList.toggle('hidden', keyboard);
         setPane('pane-mouse', !keyboard);
@@ -988,6 +997,13 @@
         $('trigger-hint').textContent = TRIGGER_HINT[triggerSelect.value] || '';
       }
 
+      // Pressing a mouse button on the test pad chooses that trigger in the list.
+      function selectTrigger(trigger) {
+        if (!trigger || triggerSelect.value === trigger) return;
+        triggerSelect.value = trigger;
+        updateTriggerHint();
+      }
+
       triggerSelect.addEventListener('change', updateTriggerHint);
 
       function openModal(trigger, action) {
@@ -995,7 +1011,7 @@
         $('modal-title').textContent = trigger ? 'Change shortcut' : 'Add shortcut';
         triggerSelect.value = trigger || firstUnbound();
         actionSelect.value = action || 'copy';
-        $('gesture-pad-status').textContent = 'Click here to test your mouse button';
+        $('gesture-pad-status').textContent = 'Click here and the shortcut is picked for you';
         padPressed = {};
         clearPadHold();
         setPadHighlight(null);
@@ -1015,6 +1031,10 @@
         }
         return null;
       }
+
+      $('add-key-btn').addEventListener('click', function () {
+        post({ cmd: 'addKey' });
+      });
 
       $('add-btn').addEventListener('click', function () {
         var next = firstUnbound();
@@ -1116,6 +1136,17 @@
         }
         $('gesture-pad-status').textContent = status;
 
+        // Load the detected button straight into the trigger dropdown.
+        var picked = null;
+        if (padPressed[0] && padPressed[2]) picked = 'both-buttons';
+        else if ((e.button === 0 || e.button === 2) && e.detail >= 2) picked = e.button === 0 ? 'double-left' : 'double-right';
+        else if (e.button === 0) picked = 'double-left';
+        else if (e.button === 2) picked = 'double-right';
+        else if (e.button === 1) picked = 'middle-click';
+        else if (e.button === 3) picked = 'side-back';
+        else if (e.button === 4) picked = 'side-forward';
+        selectTrigger(picked);
+
         clearPadHold();
         if (padPressed[0] && padPressed[2]) {
           padHoldTimer = setTimeout(function () {
@@ -1123,6 +1154,7 @@
             if (!(padPressed[0] && padPressed[2])) return;
             setPadHighlight('both');
             $('gesture-pad-status').textContent = 'Detected: Hold left + right buttons';
+            selectTrigger('hold-both');
           }, 450);
         } else if (e.button === 0 || e.button === 2) {
           var heldButton = e.button;
@@ -1131,6 +1163,7 @@
             if (!padPressed[heldButton]) return;
             setPadHighlight(padHighlightForPressed());
             $('gesture-pad-status').textContent = 'Detected: Hold ' + (heldButton === 0 ? 'left' : 'right') + ' button';
+            selectTrigger(heldButton === 0 ? 'hold-left' : 'hold-right');
           }, 450);
         }
       });
@@ -1174,23 +1207,6 @@
         state.startWithWindows = !state.startWithWindows;
         setSwitch($('startup-switch'), state.startWithWindows);
         post({ cmd: 'startup', value: state.startWithWindows });
-      });
-
-      $('corner-switch').addEventListener('click', function () {
-        state.hotCorner = !state.hotCorner;
-        setSwitch($('corner-switch'), state.hotCorner);
-        renderCorner();
-        post({ cmd: 'hotCorner', value: state.hotCorner });
-      });
-
-      Array.prototype.forEach.call(document.querySelectorAll('[data-corner-side]'), function (btn) {
-        btn.addEventListener('click', function () {
-          if (!state.hotCorner)
-            return;
-          state.hotCornerSide = btn.getAttribute('data-corner-side');
-          renderCorner();
-          post({ cmd: 'hotCornerSide', value: state.hotCornerSide });
-        });
       });
 
       $('theme-select').addEventListener('change', function (e) {

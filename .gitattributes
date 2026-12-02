@@ -1,0 +1,4 @@
+# The Linux port must keep LF endings for scripts and Python.
+*.sh text eol=lf
+*.py text eol=lf
+linux/clickbind text eol=lf

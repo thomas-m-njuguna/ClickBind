@@ -171,22 +171,6 @@ namespace ClickBind
                     PostState();
                     break;
 
-                case "hotCorner":
-                    _app.Config.HotCornerEnabled = Bool(msg, "value");
-                    _app.ApplySettings(true);
-                    PostState();
-                    break;
-
-                case "hotCornerSide":
-                    string cornerSide = Str(msg, "value");
-                    if (cornerSide == "left" || cornerSide == "right" || cornerSide == "both")
-                    {
-                        _app.Config.HotCornerSide = cornerSide;
-                        _app.ApplySettings(true);
-                    }
-                    PostState();
-                    break;
-
                 case "theme":
                     string theme = Str(msg, "value");
                     if (theme == "light" || theme == "dark" || theme == "system")
@@ -232,6 +216,27 @@ namespace ClickBind
 
                 case "keyTarget":
                     _app.SetKeyTarget(Str(msg, "id"), Str(msg, "target"));
+                    PostState();
+                    break;
+
+                case "keyLetter":
+                    _app.SetKeyLetter(Str(msg, "id"), Str(msg, "letter"));
+                    PostState();
+                    break;
+
+                case "addKey":
+                {
+                    string added = _app.AddKeyShortcut();
+                    PostState();
+                    // Let the user pick the app straight away instead of leaving an empty row.
+                    if (added != null)
+                        _app.PickKeyTarget(added);
+                    PostState();
+                    break;
+                }
+
+                case "removeKey":
+                    _app.RemoveKeyShortcut(Str(msg, "id"));
                     PostState();
                     break;
 
@@ -356,8 +361,6 @@ namespace ClickBind
             st["doubleMs"] = _app.Config.DoubleClickMs;
             st["chordMs"] = _app.Config.ChordMs;
             st["startWithWindows"] = _app.Config.StartWithWindows;
-            st["hotCorner"] = _app.Config.HotCornerEnabled;
-            st["hotCornerSide"] = _app.Config.HotCornerSide ?? "both";
             st["theme"] = _app.Config.Theme ?? "light";
             st["maximized"] = _maximized;
 
@@ -384,6 +387,7 @@ namespace ClickBind
                 k["label"] = def.Label;
                 k["keys"] = new List<string>(def.Keys);
                 k["keysText"] = KeyShortcuts.KeysText(def);
+                k["letter"] = def.Letter.ToString();
                 k["target"] = _app.KeyTarget(def.Id);
                 k["targetName"] = _app.KeyTargetName(def.Id);
                 k["icon"] = _app.KeyTargetIcon(def.Id);
@@ -391,6 +395,7 @@ namespace ClickBind
                 keyShortcuts.Add(k);
             }
             st["keyShortcuts"] = keyShortcuts;
+            st["allowedLetters"] = KeyShortcuts.AllowedLetters();
 
             List<object> clipboard = new List<object>();
             foreach (ClipboardEntry entry in _app.GetClipboard())
@@ -481,6 +486,7 @@ namespace ClickBind
                 case "middle-click": return Trigger.MiddleClick;
                 case "side-back": return Trigger.SideBack;
                 case "side-forward": return Trigger.SideForward;
+                case "hot-corner": return Trigger.HotCorner;
                 case "hold-left": return Trigger.HoldLeft;
                 case "hold-right": return Trigger.HoldRight;
                 case "hold-both": return Trigger.HoldBoth;

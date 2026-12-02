@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ClickBind
+GenericName=Mouse shortcuts
+Comment=Mouse and keyboard shortcuts anywhere on the desktop
+Exec=clickbind
+Icon=input-mouse
+Terminal=false
+Categories=Utility;
+Keywords=mouse;gesture;shortcut;hotkey;clipboard;
