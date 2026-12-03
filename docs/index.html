@@ -105,8 +105,8 @@
   .download.secondary:hover { background: #ebe7dd; }
   .codeblock { position: relative; margin-bottom: 12px; }
   .codeblock:last-child { margin-bottom: 0; }
-  .codeblock pre { margin: 0; padding-right: 76px; }
-  .copy-btn { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font: 11px/1.2 "Segoe UI", system-ui, sans-serif; cursor: pointer; transition: background-color .12s ease, color .12s ease, border-color .12s ease; }
+  .codeblock pre { margin: 0; padding-right: 44px; }
+  .copy-btn { position: absolute; top: 7px; right: 7px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); cursor: pointer; transition: background-color .12s ease, color .12s ease, border-color .12s ease; }
   .copy-btn:hover { background: var(--panel-2); color: var(--text); }
   .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .copy-btn.copied { color: var(--ok); border-color: var(--ok); background: rgba(96,119,72,.08); }
@@ -466,19 +466,19 @@ cd ClickBind-main/linux
       btn.type = 'button';
       btn.className = 'copy-btn';
       btn.setAttribute('aria-label', 'Copy command');
-      btn.innerHTML = copyIcon + '<span>Copy</span>';
+      btn.innerHTML = copyIcon;
 
       var timer;
       btn.addEventListener('click', function () {
         copyText(pre.textContent.trim()).then(function () {
           btn.classList.add('copied');
           btn.setAttribute('aria-label', 'Copied');
-          btn.innerHTML = checkIcon + '<span>Copied</span>';
+          btn.innerHTML = checkIcon;
           clearTimeout(timer);
           timer = setTimeout(function () {
             btn.classList.remove('copied');
             btn.setAttribute('aria-label', 'Copy command');
-            btn.innerHTML = copyIcon + '<span>Copy</span>';
+            btn.innerHTML = copyIcon;
           }, 1600);
         });
       });
