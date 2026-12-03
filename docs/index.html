@@ -103,6 +103,14 @@
   .download-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .download.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
   .download.secondary:hover { background: #ebe7dd; }
+  .codeblock { position: relative; margin-bottom: 12px; }
+  .codeblock:last-child { margin-bottom: 0; }
+  .codeblock pre { margin: 0; padding-right: 76px; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font: 11px/1.2 "Segoe UI", system-ui, sans-serif; cursor: pointer; transition: background-color .12s ease, color .12s ease, border-color .12s ease; }
+  .copy-btn:hover { background: var(--panel-2); color: var(--text); }
+  .copy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .copy-btn.copied { color: var(--ok); border-color: var(--ok); background: rgba(96,119,72,.08); }
+  .copy-btn svg { width: 12px; height: 12px; }
   /* ClickBind: a warm desktop workbench with the gesture preview as its focal point. */
   :root { --bg:#f4f1e9; --panel:#fffdf8; --panel-2:#ebe7dd; --line:#d8d2c5; --text:#252720; --muted:#5d6057; --accent:#8c4729; --accent-2:#8c4729; --ok:#607748; }
   body { background:var(--bg); color:var(--text); }
@@ -422,5 +430,62 @@ cd ClickBind-main/linux
     <span><a href="https://github.com/thomas-m-njuguna/ClickBind">Source code</a></span>
   </footer>
 </div>
+<script>
+  (function () {
+    var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+    var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>';
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    document.querySelectorAll('pre').forEach(function (pre) {
+      var wrap = document.createElement('div');
+      wrap.className = 'codeblock';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.setAttribute('aria-label', 'Copy command');
+      btn.innerHTML = copyIcon + '<span>Copy</span>';
+
+      var timer;
+      btn.addEventListener('click', function () {
+        copyText(pre.textContent.trim()).then(function () {
+          btn.classList.add('copied');
+          btn.setAttribute('aria-label', 'Copied');
+          btn.innerHTML = checkIcon + '<span>Copied</span>';
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            btn.classList.remove('copied');
+            btn.setAttribute('aria-label', 'Copy command');
+            btn.innerHTML = copyIcon + '<span>Copy</span>';
+          }, 1600);
+        });
+      });
+
+      wrap.appendChild(btn);
+    });
+  })();
+</script>
 </body>
 </html>
