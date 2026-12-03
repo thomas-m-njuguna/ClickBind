@@ -97,14 +97,35 @@ No Visual Studio installation is required — `build.cmd` uses the C# compiler t
 
 A native Linux port lives in [`linux/`](linux/README.md): GTK 3 interface, X11 global hooks, the same gestures, the same `Alt + Shift + <letter>` shortcuts and the same settings file format.
 
+Install the dependencies with your distribution's package manager:
+
 ```bash
+# Fedora, RHEL, Rocky, AlmaLinux
+sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip
+
+# Ubuntu, Debian, Mint
 sudo apt install python3-gi gir1.2-gtk-3.0 python3-xlib xdotool xclip
+
+# Arch, Manjaro
+sudo pacman -S python-gobject gtk3 python-xlib xdotool xclip
+```
+
+Then install ClickBind. The one-line installer downloads the current build and installs it for the current user, with an application-menu entry and no root access:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash
+clickbind
+```
+
+Or download the [Linux archive](https://github.com/thomas-m-njuguna/ClickBind/archive/refs/heads/main.tar.gz), extract it and run the installer from the checkout:
+
+```bash
 cd linux
-./install.sh      # per-user install, adds a menu entry
+./install.sh
 clickbind         # or run: python3 linux/clickbind.py
 ```
 
-It requires an X11 session — Wayland does not allow global input monitoring. See [`linux/README.md`](linux/README.md) for the other distributions and the known differences (clicks are not swallowed, and the clipboard list captures text only).
+It requires an X11 session — Wayland does not allow global input monitoring. See [`linux/README.md`](linux/README.md) for the known differences (clicks are not swallowed, and the clipboard list captures text only).
 
 ### Option 3 — Build your own installer
 

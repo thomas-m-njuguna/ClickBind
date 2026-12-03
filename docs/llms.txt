@@ -4,11 +4,13 @@
 
 - Website: https://thomas-m-njuguna.github.io/ClickBind/
 - Download (Windows installer): https://github.com/thomas-m-njuguna/ClickBind/releases/latest/download/ClickBindSetup.exe
+- Download (Linux, .tar.gz): https://github.com/thomas-m-njuguna/ClickBind/archive/refs/heads/main.tar.gz
+- Linux one-line install: curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash
 - Source code: https://github.com/thomas-m-njuguna/ClickBind
 - Latest release: v1.4.4
 - Author: Thomas Mulwa
 - Price: free, for personal and commercial use
-- Platform: Windows 10 and Windows 11 (64-bit); Linux via the native port in the repository's linux folder (X11 sessions)
+- Platform: Windows 10 and Windows 11 (64-bit); Linux via the native port in the repository's linux folder (X11 sessions, Fedora/RHEL with dnf, Ubuntu/Debian with apt, Arch with pacman)
 
 ## What it does
 
@@ -55,7 +57,8 @@ The installer is not code-signed, so Windows SmartScreen may warn on first run: 
 - Does it have a portable version? Yes. Clone the repository, run build.cmd, and launch dist\ClickBind.exe.
 - How do I uninstall it? Use Uninstall ClickBind in the Start menu, or remove the installed folder and shortcuts. Settings live in %APPDATA%\ClickBind.
 - Which Windows versions are supported? Windows 10 and Windows 11.
-- Does ClickBind work on Linux? Yes. The linux folder holds a native GTK 3 port with the same gestures, Alt + Shift shortcuts, clipboard list and settings file. Install it with linux/install.sh. It needs an X11 session; Wayland blocks global input monitoring.
+- Does ClickBind work on Linux? Yes. The linux folder holds a native GTK 3 port with the same gestures, Alt + Shift shortcuts, clipboard list and settings file. On Fedora and other RPM distributions install the dependencies with "sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip", then run linux/install.sh or the one-line installer. It needs an X11 session; Wayland blocks global input monitoring.
+- How do I install it on Fedora? Run "sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip" once, then "curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash". The app installs per user into ~/.local/share/clickbind and adds an application-menu entry; no RPM or root install is needed for the app itself.
 - Does it work on macOS? No. macOS needs a different accessibility permission model and there is no port yet.
 - Does it work with any mouse? Any mouse with left, right and an optional middle or thumb buttons; no special hardware or driver is required.
 

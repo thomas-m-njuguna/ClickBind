@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClickBind — mouse shortcuts for Windows</title>
-<meta name="description" content="ClickBind turns mouse gestures into Windows shortcuts. Copy, paste, and capture a screen snip without leaving your app. Free for Windows 10 and 11.">
+<title>ClickBind — mouse shortcuts for Windows and Linux</title>
+<meta name="description" content="ClickBind turns mouse gestures into shortcuts on Windows and Linux. Copy, paste, and capture a screen snip without leaving your app. Free, with install steps for Fedora (dnf), Ubuntu, Debian and Arch.">
 <style>
   :root {
     --bg: #0d0d12;
@@ -97,6 +97,12 @@
 
   footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 24px 0 40px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   code { background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+  pre { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #f3efe5; color: var(--text); font: 12.5px/1.55 "Cascadia Mono", Consolas, "Courier New", monospace; overflow-x: auto; }
+  pre:last-child { margin-bottom: 0; }
+  pre code { background: none; padding: 0; font-size: inherit; white-space: pre; }
+  .download-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .download.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+  .download.secondary:hover { background: #ebe7dd; }
   /* ClickBind: a warm desktop workbench with the gesture preview as its focal point. */
   :root { --bg:#f4f1e9; --panel:#fffdf8; --panel-2:#ebe7dd; --line:#d8d2c5; --text:#252720; --muted:#5d6057; --accent:#8c4729; --accent-2:#8c4729; --ok:#607748; }
   body { background:var(--bg); color:var(--text); }
@@ -222,7 +228,7 @@
         {
           "@type": "Question",
           "name": "Does ClickBind work on Linux?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The repository includes a native Linux port in the linux folder: GTK 3 interface, X11 global hooks, the same gestures, the same Alt + Shift + letter shortcuts and the same settings file. Install it with linux/install.sh. Wayland is not supported because it blocks global input monitoring." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The repository includes a native Linux port in the linux folder: GTK 3 interface, X11 global hooks, the same gestures, the same Alt + Shift + letter shortcuts and the same settings file. On Fedora and other RPM distributions run sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip, then install with linux/install.sh or the one-line installer. Wayland is not supported because it blocks global input monitoring." }
         },
         {
           "@type": "Question",
@@ -272,7 +278,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
           Download for Windows
         </a>
-        <p class="meta">One installer · <strong>1.8 MB</strong> · no admin password needed</p>
+        <a class="download secondary" href="#linux" style="margin-left:10px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Download for Linux
+        </a>
+        <p class="meta">Windows installer · <strong>1.8 MB</strong> · Linux tarball + one-line install · no admin password needed</p>
       </div>
       <div class="product-preview" role="img" aria-label="ClickBind settings preview showing mouse gestures for copy, paste, and screen snip">
         <div class="preview-window-bar">
@@ -338,14 +348,51 @@
     </section>
 
     <section id="linux">
-      <h2>Also runs on Linux</h2>
-      <p class="sub">A native Linux port lives in the <code>linux</code> folder: GTK 3 interface, X11 hooks, and the same shortcuts and settings file.</p>
+      <h2>ClickBind for Linux</h2>
+      <p class="sub">A native GTK 3 port with the same gestures, the same <code>Alt + Shift</code> shortcuts and the same settings file. Install the dependencies with your distro's package manager, then run the ClickBind installer — it needs no root access.</p>
       <div class="grid">
+        <div class="card">
+          <h3>Fedora, RHEL, Rocky, AlmaLinux</h3>
+          <p style="margin-bottom:10px">Dependencies with dnf:</p>
+          <pre><code>sudo dnf install python3-gobject gtk3 \
+  python3-xlib xdotool xclip</code></pre>
+        </div>
+        <div class="card">
+          <h3>Ubuntu, Debian, Mint</h3>
+          <p style="margin-bottom:10px">Dependencies with apt:</p>
+          <pre><code>sudo apt install python3-gi \
+  gir1.2-gtk-3.0 python3-xlib \
+  xdotool xclip</code></pre>
+        </div>
+        <div class="card">
+          <h3>Arch, Manjaro</h3>
+          <p style="margin-bottom:10px">Dependencies with pacman:</p>
+          <pre><code>sudo pacman -S python-gobject \
+  gtk3 python-xlib xdotool xclip</code></pre>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Install the app</h3>
+        <p style="margin-bottom:10px">One command downloads the latest Linux build and installs it for your user in <code>~/.local/share/clickbind</code>, with an application-menu entry:</p>
+        <pre><code>curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash</code></pre>
+        <p style="margin:12px 0 10px">Or download the archive, extract it, and run the installer:</p>
+        <pre><code>tar -xzf ClickBind-main.tar.gz
+cd ClickBind-main/linux
+./install.sh</code></pre>
+        <div class="download-row" style="margin-top:15px">
+          <a class="download" href="https://github.com/thomas-m-njuguna/ClickBind/archive/refs/heads/main.tar.gz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+            Download for Linux (.tar.gz)
+          </a>
+          <a class="download secondary" href="https://github.com/thomas-m-njuguna/ClickBind/blob/main/linux/README.md">Linux README</a>
+        </div>
+        <p class="meta">Runs on an X11 session — Wayland blocks global input monitoring. Settings live in <code>~/.config/ClickBind/settings.txt</code>.</p>
+      </div>
+      <div class="grid" style="margin-top:12px">
         <div class="card"><h3>Same gestures</h3><p>Double clicks, chords, middle click, thumb buttons and holds, with the same timing windows.</p></div>
         <div class="card"><h3>Your own Alt + Shift keys</h3><p>Pick your own letters and add as many shortcuts as you need, each opening an app, file or command.</p></div>
         <div class="card"><h3>Same settings file</h3><p><code>~/.config/ClickBind/settings.txt</code> uses the Windows format, so a setup can move between machines.</p></div>
       </div>
-      <p class="sub" style="margin-top:16px">Install with <code>./linux/install.sh</code>, or run <code>python3 linux/clickbind.py</code> from a checkout. Needs <code>python3-gi</code>, <code>python3-xlib</code>, <code>xdotool</code> and <code>xclip</code>, on an X11 session — Wayland blocks global input monitoring.</p>
     </section>
 
     <section>
@@ -361,7 +408,8 @@
 
     <section>
       <h2>Common questions</h2>
-      <details><summary>Does it work on Linux?</summary><p>Yes. The <code>linux</code> folder has a native port with the same gestures, keyboard shortcuts, clipboard list and settings format. Install it with <code>./linux/install.sh</code> on an X11 session; Wayland does not allow global input monitoring.</p></details>
+      <details><summary>Does it work on Linux?</summary><p>Yes. The <code>linux</code> folder has a native GTK 3 port with the same gestures, keyboard shortcuts, clipboard list and settings format. On Fedora and other RPM distributions install the dependencies with <code>sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip</code>, then run <code>linux/install.sh</code>. It needs an X11 session; Wayland does not allow global input monitoring.</p></details>
+      <details><summary>How do I install ClickBind on Fedora?</summary><p>Install the dependencies once with <code>sudo dnf install python3-gobject gtk3 python3-xlib xdotool xclip</code>, then either run <code>curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash</code> or download the Linux <code>.tar.gz</code>, extract it and run <code>linux/install.sh</code>. The app installs per user and adds a menu entry.</p></details>
       <details><summary>Why does SmartScreen warn about the installer?</summary><p>The installer is not code-signed. If Windows shows <strong>Windows protected your PC</strong>, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p></details>
       <details><summary>Do I need administrator rights?</summary><p>No. ClickBind installs for your Windows account and stores settings there.</p></details>
       <details><summary>How do I uninstall ClickBind?</summary><p>Choose <strong>Uninstall ClickBind</strong> in the Start menu. Your settings are stored in <code>%APPDATA%\ClickBind</code>.</p></details>

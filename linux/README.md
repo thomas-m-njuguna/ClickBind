@@ -38,6 +38,17 @@ sudo pacman -S python-gobject gtk3 python-xlib xdotool xclip
 
 ## Install and run
 
+From the web, one command downloads the current build and installs it for your user
+(package dependencies first, see above):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/thomas-m-njuguna/ClickBind/main/linux/get-clickbind.sh | bash
+clickbind
+```
+
+From a checkout or the downloaded `.tar.gz`
+([download](https://github.com/thomas-m-njuguna/ClickBind/archive/refs/heads/main.tar.gz)):
+
 ```bash
 cd linux
 ./install.sh      # copies the app to ~/.local/share/clickbind, adds a menu entry
